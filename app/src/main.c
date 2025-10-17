@@ -8,42 +8,36 @@
 #include <zephyr/sys/printk.h>
 #include <inttypes.h>
 
-#define LED0_NODE DT_ALIAS(led0)
-#define LED1_NODE DT_ALIAS(led1)
-#define LED2_NODE DT_ALIAS(led2)
-#define LED3_NODE DT_ALIAS(led3)
+#define SLEEP_TIME_MS 1000
+#define SW0_NODE DT_ALIAS(sw0)
+static const struct gpio_dt_spec button = GPIO_DT_SPEC_GET(SW0_NODE, gpios);
+static struct gpio_callback button_isr_data;
 
-static const struct gpio_dt_spec leds[] = { // Array of LED specifications
-    GPIO_DT_SPEC_GET(LED0_NODE, gpios),
-    GPIO_DT_SPEC_GET(LED1_NODE, gpios),
-    GPIO_DT_SPEC_GET(LED2_NODE, gpios),
-    GPIO_DT_SPEC_GET(LED3_NODE, gpios)
-};
+void button_isr(const struct device *dev, struct gpio_callback *cb, uint32_t pins) {  //When button is pressed this function goes off
+    printk("Button 0 has been pressed\n");
+}
 
-int main(void) {
+int main(void){
+
     int ret;
-    for (int i = 0; i < 4; i++) { // check each led 
-        if (!gpio_is_ready_dt(&leds[i])) { //  if not ready fail
-            return -1; 
-        }
-
-        ret = gpio_pin_configure_dt(&leds[i], GPIO_OUTPUT_ACTIVE); //  configure
-        if (ret < 0) {
-            return ret; 
-        }
+    
+    if(!gpio_is_ready_dt(&button)) {
+        return 0;
     }
 
-    while (1) {
-        
-        for (int i = 0; i < 4; i++) {
-            gpio_pin_toggle_dt(&leds[i]);
-            k_msleep(500); // wait 1 second
-            gpio_pin_toggle_dt(&leds[i]); // toggle each led
-            k_msleep(500); // wait 1 second
-            
-        }
-        
+    ret = gpio_pin_configure_dt(&button, GPIO_INPUT);
+    if (0 > ret) {
+        return 0;
     }
+    ret = gpio_pin_interrupt_configure_dt(&button, GPIO_INT_EDGE_TO_ACTIVE);
+    if(0>ret)
+        return 0;
 
+    gpio_init_callback(&button_isr_data, button_isr, BIT(button.pin));
+    gpio_add_callback(button.port, &button_isr_data);
+
+    while(1){
+
+    }
     return 0;
 }
