@@ -33,8 +33,11 @@ int main(void) {
     while (1) {
         
         for (int i = 0; i < 4; i++) {
+            gpio_pin_toggle_dt(&leds[i]);
+            k_msleep(500); // wait 1 second
             gpio_pin_toggle_dt(&leds[i]); // toggle each led
-            k_msleep(1000); // wait 1 second
+            k_msleep(500); // wait 1 second
+            
         }
         
     }
