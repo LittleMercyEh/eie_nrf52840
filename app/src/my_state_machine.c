@@ -19,8 +19,11 @@
  // Typedefs
 
  enum led_state_machine_states {
-    LED_ON_STATE,
-    LED_OFF_STATE
+    S0, // all LEDS OFF
+    S1, // LED1 BLINK 4HZ
+    S2, // LED1+LED3 ON, LED2+LED4 OFF
+    S3, // LED1+LED3 OFF, LED2+LED4 ON
+    S4 // ALL LEDS BLINK 16HZ
  };
 
  typedef struct {
